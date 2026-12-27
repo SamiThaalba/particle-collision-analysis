@@ -1,6 +1,21 @@
 # Particle Collision Analysis
 
+[![Continuous Integration](https://github.com/SamiThaalba/particle-collision-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/SamiThaalba/particle-collision-analysis/actions/workflows/ci.yml)
+
 An educational scientific computing project analyzing 100,000 real dimuon collision events from the CMS experiment at the Large Hadron Collider.
+
+## Interactive dashboard
+
+![Particle Collision Analysis dashboard showing the reconstructed dimuon mass spectrum on a logarithmic scale](reports/figures/dashboard.webp)
+
+The local Streamlit application provides four views:
+
+- **Mass Spectrum:** recorded or reconstructed invariant mass, all/flagged/unflagged events, adjustable mass range and bin count, logarithmic scale and an event explorer.
+- **Data Quality:** numerical discrepancy counts, reconstruction error statistics and inspection of the largest discrepancies.
+- **Resonance Analysis:** histogram peak estimates and a comparison across the four analysis conditions.
+- **Performance:** measured scalar-versus-vectorized timings and chunk-processing memory–runtime trade-offs.
+
+The screenshot is from an actual local run. The dashboard is not hosted publicly; follow the instructions below to reproduce it.
 
 ## Objectives
 
@@ -20,7 +35,7 @@ An educational scientific computing project analyzing 100,000 real dimuon collis
 
 This reduced dataset is intended for education and outreach, not full physics analysis.
 
-## Preliminary results
+## Analysis results
 
 The following results were obtained by running the analysis locally.
 
@@ -38,10 +53,13 @@ Peak-bin centers were identical across recorded, reconstructed, unflagged, and u
 | --- | ---: |
 | Missing values | 0 |
 | Identical duplicate records | 0 |
+| Repeated Run/Event identifiers | 0 |
+| Infinite values | 0 |
+| Negative reconstructed mass squared | 1 |
 | Flagged events | 5,858 |
 | Unflagged events | 94,142 |
 
-Flags use provisional numerical discrepancy thresholds of 0.01 GeV and include undefined reconstructed masses. They do not imply that the events are physically invalid. The original data are preserved.
+Flags use provisional numerical discrepancy thresholds of 0.01 GeV and include undefined reconstructed masses. They do not imply that the events are physically invalid. The original data are preserved. The cause of discrepancies has not been independently established.
 
 ## Mass spectrum
 
@@ -79,9 +97,27 @@ All batch sizes produced matching event counts, discrepancy counts, negative-mas
 
 [Raw chunk benchmark results](reports/chunk_benchmark.csv)
 
+## Project architecture
+
+```text
+CMS Open Data CSV (local)
+    -> structural validation
+    -> reusable NumPy physics calculations and quality flags
+    -> enriched CSV (local)
+    -> resonance analysis, comparisons and benchmarks
+    -> compact reports, figures and Streamlit dashboard
+```
+
+- `src/particle_analysis/`: reusable scientific calculations.
+- `scripts/`: reproducible analysis and benchmarking entry points.
+- `tests/`: unit and integration tests.
+- `reports/`: small result tables and figures.
+- `app.py`: interactive analysis interface.
+- `.github/workflows/ci.yml`: cross-platform test automation.
+
 ## Automated testing
 
-The local Windows test run passed all 16 tests (11 unit and 5 integration tests). Tests cover physical calculations, discrepancy flags, tolerance handling, preservation of source data, chunk aggregation and numerical equivalence. A cross-platform GitHub Actions workflow is configured for Windows and Ubuntu.
+The local Windows test run passed all 16 tests (11 unit and 5 integration tests). Tests cover physical calculations, discrepancy flags, tolerance handling, preservation of source data, chunk aggregation and numerical equivalence. A cross-platform GitHub Actions workflow runs on Windows and Ubuntu. The dashboard commit passed CI; dashboard interactions were checked manually. Automated tests cover the scientific calculation and processing pipeline, not the user interface.
 
 [Continuous integration](https://github.com/SamiThaalba/particle-collision-analysis/actions)
 
@@ -102,6 +138,8 @@ New-Item -ItemType Directory -Force data/raw
 curl.exe -fL --retry 3 "https://opendata.cern.ch/record/5201/files/Dimuon_DoubleMu.csv" -o "data/raw/dimuon.csv"
 ```
 
+Check the download before processing (100,000 events and 21 columns are expected). The locally verified file size was 13,935,840 bytes. The SHA-256 fingerprint recorded for that local copy was `58CAA45C580F8BCF4B457281C8525A56DE0E0B8EB0E0B29E86A9B655A8E64D35`; this is a local reproducibility record, not an independently verified publisher checksum.
+
 Run the analysis in order:
 
 ```powershell
@@ -117,15 +155,33 @@ Run the analysis in order:
 .\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
-The reusable calculations live in `src/particle_analysis/physics.py`. Raw and processed CSV data remain local; compact result tables and the spectrum figure are included in the repository.
+### Launch the dashboard
+
+After generating the enriched dataset and reports, install the optional dashboard dependency and launch Streamlit:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -c requirements.txt -r requirements-dashboard.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open http://localhost:8501 in your browser.
+
+The reusable calculations live in `src/particle_analysis/physics.py`. Raw and processed CSV data remain local; compact result tables, figures and a dashboard screenshot are included in the repository.
 
 ## Technologies
 
-Python, NumPy, Pandas, Matplotlib, Git and GitHub.
+Python, NumPy, Pandas, Matplotlib, Streamlit, pytest, Git and GitHub Actions.
 
 ## Development status
 
-Scientific analysis, reusable physics calculations, resonance robustness, numerical performance benchmarks, chunk processing and automated tests are implemented. The interactive dashboard is the next development milestone.
+The core scientific pipeline, reusable calculations, resonance robustness, numerical performance benchmarks, chunk processing, automated tests and interactive dashboard are implemented.
+
+## Limitations and future work
+
+- The reduced dataset is educational; histogram peak-bin centers depend on binning and are not precision measurements with fitted uncertainties.
+- Discrepancy flags are provisional numerical checks, not ground-truth anomaly labels or evidence of new physics.
+- Benchmark results reflect one machine and workload; chunk footprint estimates are not direct peak RAM measurements.
+- Public deployment, automated UI tests and statistical resonance fitting are possible future extensions.
 
 ## Author
 
