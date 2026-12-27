@@ -13,3 +13,6 @@ data/processed/*
 *.egg-info/
 build/
 dist/
+# Streamlit environment-specific skills
+.agents/skills/developing-with-streamlit
+.claude/skills/developing-with-streamlit
