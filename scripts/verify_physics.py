@@ -1,60 +1,14 @@
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
+
+from particle_analysis.physics import enrich_events
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = PROJECT_ROOT / "data" / "raw" / "dimuon.csv"
 
-df = pd.read_csv(DATA_PATH)
-
-
-# 1. Calculate transverse momentum
-
-df["calculated_pt1"] = np.hypot(df["px1"], df["py1"])
-
-df["calculated_pt2"] = np.hypot(df["px2"], df["py2"])
-
-
-# 2. Calculate combined energy and momentum
-
-total_energy = df["E1"] + df["E2"]
-
-total_px = df["px1"] + df["px2"]
-total_py = df["py1"] + df["py2"]
-total_pz = df["pz1"] + df["pz2"]
-
-
-# 3. Calculate invariant mass
-
-mass_squared = (
-    total_energy ** 2
-    - total_px ** 2
-    - total_py ** 2
-    - total_pz ** 2
-)
-
-negative_mass_squared = mass_squared < 0
-
-df["calculated_M"] = np.sqrt(
-    mass_squared.where(mass_squared >= 0)
-)
-
-
-# 4. Calculate absolute differences
-
-df["pt1_error"] = (
-    df["calculated_pt1"] - df["pt1"]
-).abs()
-
-df["pt2_error"] = (
-    df["calculated_pt2"] - df["pt2"]
-).abs()
-
-df["mass_error"] = (
-    df["calculated_M"] - df["M"]
-).abs()
-
+df = enrich_events(pd.read_csv(DATA_PATH))
+negative_mass_squared = df["negative_mass_squared"]
 
 # 5. Display results
 
@@ -114,8 +68,6 @@ print(
 
 # 7. Investigate negative mass squared
 
-df["mass_squared"] = mass_squared
-
 print("\n=== NEGATIVE MASS SQUARED EVENT ===")
 
 print(
@@ -145,19 +97,8 @@ for threshold in thresholds:
         percentage = count / df[column].notna().sum() * 100
 
         print(f"{column}: {count:,} ({percentage:.4f}%)")
-        
-        # 9. Compare discrepancies by muon type
 
-PT_TOLERANCE = 0.01
-MASS_TOLERANCE = 0.01
-
-df["pt1_discrepancy"] = df["pt1_error"] > PT_TOLERANCE
-df["pt2_discrepancy"] = df["pt2_error"] > PT_TOLERANCE
-
-df["mass_discrepancy"] = (
-    (df["mass_error"] > MASS_TOLERANCE)
-    | negative_mass_squared
-)
+# 9. Compare discrepancies by muon type
 
 print("\n=== MUON 1 DISCREPANCIES BY TYPE ===")
 
@@ -174,14 +115,6 @@ print(
 )
 
 # 10. Create an overall data-quality flag
-
-df["negative_mass_squared"] = negative_mass_squared
-
-df["has_discrepancy"] = (
-    df["pt1_discrepancy"]
-    | df["pt2_discrepancy"]
-    | df["mass_discrepancy"]
-)
 
 flagged_events = df[df["has_discrepancy"]]
 

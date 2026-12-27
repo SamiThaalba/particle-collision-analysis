@@ -43,13 +43,49 @@ Peak-bin centers were identical across recorded, reconstructed, unflagged, and u
 
 Flags use provisional numerical discrepancy thresholds of 0.01 GeV and include undefined reconstructed masses. They do not imply that the events are physically invalid. The original data are preserved.
 
+## Mass spectrum
+
+![Dimuon invariant mass spectrum](reports/figures/mass_spectrum.png)
+
+[Peak estimates](reports/resonance_results.csv) · [Robustness comparison](reports/resonance_comparison.csv)
+
+## Run locally
+
+From the repository root, create a virtual environment and install the dependencies and local package:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -e . --no-deps
+```
+
+Download the source CSV to `data/raw/dimuon.csv`:
+
+```powershell
+New-Item -ItemType Directory -Force data/raw
+curl.exe -fL --retry 3 "https://opendata.cern.ch/record/5201/files/Dimuon_DoubleMu.csv" -o "data/raw/dimuon.csv"
+```
+
+Run the analysis in order:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/inspect_data.py
+.\.venv\Scripts\python.exe scripts/validate_data.py
+.\.venv\Scripts\python.exe scripts/verify_physics.py
+.\.venv\Scripts\python.exe scripts/plot_mass_spectrum.py
+.\.venv\Scripts\python.exe scripts/detect_resonances.py
+.\.venv\Scripts\python.exe scripts/compare_resonances.py
+```
+
+The reusable calculations live in `src/particle_analysis/physics.py`. Raw and processed CSV data remain local; compact result tables and the spectrum figure are included in the repository.
+
 ## Technologies
 
 Python, NumPy, Pandas, Matplotlib, Git and GitHub.
 
 ## Development status
 
-Initial data analysis has been performed locally. Source scripts, figures and result tables will be synchronized to this repository as development progresses. Upcoming work includes modular architecture, performance benchmarks, automated testing, continuous integration and an interactive dashboard.
+Initial analysis, resonance comparison and the first reusable physics module are included. Upcoming work includes further modularization, performance benchmarks, automated testing, continuous integration and an interactive dashboard.
 
 ## Author
 
