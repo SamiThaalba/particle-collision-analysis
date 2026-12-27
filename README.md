@@ -49,6 +49,42 @@ Flags use provisional numerical discrepancy thresholds of 0.01 GeV and include u
 
 [Peak estimates](reports/resonance_results.csv) · [Robustness comparison](reports/resonance_comparison.csv)
 
+## Performance benchmarks
+
+Measured locally on Windows with Python 3.14.3. Both numerical methods passed equivalence checks before timing; reported times are medians of five repetitions and exclude file I/O.
+
+| Events | Python loop (ms) | NumPy (ms) | Speedup |
+| ---: | ---: | ---: | ---: |
+| 1,000 | 1.258 | 0.030 | 41.37× |
+| 10,000 | 12.840 | 0.183 | 70.09× |
+| 100,000 | 141.582 | 3.501 | 40.44× |
+
+![Measured vectorization runtime and speedup](reports/figures/performance_comparison.png)
+
+[Raw timing results](reports/performance_benchmark.csv)
+
+### Chunk-based processing
+
+| Batch size | Execution time (ms) | Estimated DataFrame footprint (MiB) | Reduction |
+| --- | ---: | ---: | ---: |
+| Full dataset | 59.254 | 53.883 | 0% |
+| 1,000 | 390.466 | 0.539 | 99% |
+| 5,000 | 302.736 | 2.694 | 95% |
+| 10,000 | 197.213 | 5.389 | 90% |
+| 25,000 | 158.430 | 13.471 | 75% |
+
+All batch sizes produced matching event counts, discrepancy counts, negative-mass-squared counts and invariant-mass histograms. Chunk timings are single-run, end-to-end measurements including file I/O and memory accounting. Memory estimates cover the input and enriched DataFrames, not peak process RAM or temporary arrays. These results demonstrate a memory–runtime trade-off rather than a universal performance guarantee.
+
+![Chunk processing memory versus runtime](reports/figures/chunk_tradeoff.png)
+
+[Raw chunk benchmark results](reports/chunk_benchmark.csv)
+
+## Automated testing
+
+The local Windows test run passed all 16 tests (11 unit and 5 integration tests). Tests cover physical calculations, discrepancy flags, tolerance handling, preservation of source data, chunk aggregation and numerical equivalence. A cross-platform GitHub Actions workflow is configured for Windows and Ubuntu.
+
+[Continuous integration](https://github.com/SamiThaalba/particle-collision-analysis/actions)
+
 ## Run locally
 
 From the repository root, create a virtual environment and install the dependencies and local package:
@@ -75,6 +111,10 @@ Run the analysis in order:
 .\.venv\Scripts\python.exe scripts/plot_mass_spectrum.py
 .\.venv\Scripts\python.exe scripts/detect_resonances.py
 .\.venv\Scripts\python.exe scripts/compare_resonances.py
+.\.venv\Scripts\python.exe scripts/benchmark_physics.py
+.\.venv\Scripts\python.exe scripts/benchmark_chunks.py
+.\.venv\Scripts\python.exe scripts/plot_benchmarks.py
+.\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
 The reusable calculations live in `src/particle_analysis/physics.py`. Raw and processed CSV data remain local; compact result tables and the spectrum figure are included in the repository.
@@ -85,7 +125,7 @@ Python, NumPy, Pandas, Matplotlib, Git and GitHub.
 
 ## Development status
 
-Initial analysis, resonance comparison and the first reusable physics module are included. Upcoming work includes further modularization, performance benchmarks, automated testing, continuous integration and an interactive dashboard.
+Scientific analysis, reusable physics calculations, resonance robustness, numerical performance benchmarks, chunk processing and automated tests are implemented. The interactive dashboard is the next development milestone.
 
 ## Author
 
