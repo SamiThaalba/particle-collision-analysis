@@ -25,7 +25,6 @@ fig, axes = plt.subplots(
 )
 
 
-# 1. Full invariant mass spectrum
 
 axes[0].hist(
     mass,
@@ -42,7 +41,6 @@ axes[0].set_ylabel("Events / 0.5 GeV")
 axes[0].grid(alpha=0.2)
 
 
-# 2. Low-mass resonance region
 
 axes[1].hist(
     mass,
@@ -72,7 +70,6 @@ axes[1].legend()
 axes[1].grid(alpha=0.2)
 
 
-# 3. Z boson region
 
 axes[2].hist(
     mass,
@@ -95,7 +92,6 @@ axes[2].legend()
 axes[2].grid(alpha=0.2)
 
 
-# Save visualization
 
 fig.suptitle(
     "CMS Open Data — 100,000 Dimuon Events",

@@ -50,7 +50,6 @@ df = load_data(
 )
 
 
-# Dataset overview
 
 total_events = len(df)
 
@@ -72,7 +71,6 @@ col4.metric(
     f"{flagged_events / total_events * 100:.2f}%"
 )
 
-# Dashboard sections
 
 spectrum_tab, quality_tab, resonance_tab, performance_tab = st.tabs(
     [
@@ -86,7 +84,6 @@ spectrum_tab, quality_tab, resonance_tab, performance_tab = st.tabs(
 REPORTS = PROJECT_ROOT / "reports"
 
 
-# Sidebar controls
 
 st.sidebar.header("Spectrum controls")
 
@@ -119,7 +116,6 @@ log_scale = st.sidebar.checkbox(
 )
 
 
-# TAB 1: MASS SPECTRUM
 
 with spectrum_tab:
 
@@ -221,7 +217,6 @@ with spectrum_tab:
     st.caption("Showing up to 200 selected events.")
 
 
-# TAB 2: DATA QUALITY
 
 with quality_tab:
 
@@ -290,7 +285,6 @@ with quality_tab:
     )
 
 
-# TAB 3: RESONANCE ANALYSIS
 
 with resonance_tab:
 
@@ -362,7 +356,6 @@ with resonance_tab:
     )
 
 
-# TAB 4: PERFORMANCE
 
 with performance_tab:
 

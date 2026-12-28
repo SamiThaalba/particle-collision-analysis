@@ -10,7 +10,6 @@ DATA_PATH = PROJECT_ROOT / "data" / "raw" / "dimuon.csv"
 df = enrich_events(pd.read_csv(DATA_PATH))
 negative_mass_squared = df["negative_mass_squared"]
 
-# 5. Display results
 
 print("=== PHYSICS VERIFICATION ===")
 
@@ -38,7 +37,6 @@ print(
     .describe(percentiles=[0.5, 0.95, 0.99])
 )
 
-# 6. Investigate transverse momentum discrepancies
 
 print("\n=== TOP 5 PT1 DISCREPANCIES ===")
 
@@ -66,7 +64,6 @@ print(
 )
 
 
-# 7. Investigate negative mass squared
 
 print("\n=== NEGATIVE MASS SQUARED EVENT ===")
 
@@ -80,7 +77,6 @@ print(
 )
 
 
-# 8. Count discrepancies at different tolerances
 
 print("\n=== ERROR THRESHOLD ANALYSIS ===")
 
@@ -98,7 +94,6 @@ for threshold in thresholds:
 
         print(f"{column}: {count:,} ({percentage:.4f}%)")
 
-# 9. Compare discrepancies by muon type
 
 print("\n=== MUON 1 DISCREPANCIES BY TYPE ===")
 
@@ -114,7 +109,6 @@ print(
     .agg(["count", "sum", "mean"])
 )
 
-# 10. Create an overall data-quality flag
 
 flagged_events = df[df["has_discrepancy"]]
 
@@ -133,7 +127,6 @@ print(
     f"{len(flagged_events) / len(df) * 100:.4f}%"
 )
 
-# 11. Export processed datasets
 
 OUTPUT_DIR = PROJECT_ROOT / "data" / "processed"
 

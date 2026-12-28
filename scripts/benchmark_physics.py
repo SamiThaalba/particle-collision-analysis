@@ -68,7 +68,6 @@ def benchmark(values: np.ndarray, repeats: int = REPEATS) -> dict:
     scalar_times = []
     vector_times = []
 
-    # Alternate execution order to reduce systematic order effects.
     for i in range(repeats):
         methods = [
             (scalar_calculations, scalar_times),
@@ -98,8 +97,6 @@ def benchmark(values: np.ndarray, repeats: int = REPEATS) -> dict:
 
 def main():
     df = pd.read_csv(DATA_PATH)
-    # Both methods receive identical in-memory input. File I/O and conversion
-    # are excluded from timed sections.
     values = df[COLUMNS].to_numpy(dtype=np.float64)
 
     if len(values) < max(SAMPLE_SIZES):
